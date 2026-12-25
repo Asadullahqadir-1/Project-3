@@ -1,30 +1,42 @@
-# Project-3
-Fop Final Project
-# Advanced Calculator in C++
+# Advanced Calculator
 
-This is a simple **Advanced Calculator** implemented in C++ that performs various mathematical operations including **arithmetic, trigonometric, exponential, and logarithmic calculations**.
+A calculator for the terminal, written in C++. It was my final project for the Fundamentals of Programming course.
 
-## 📌 Features
+## Features
 
-- **Arithmetic Operations**
-  - Addition
-  - Subtraction
-  - Multiplication
-  - Division
+- Addition, subtraction, multiplication and division
+- Sine and cosine, with angles in degrees
+- Powers
+- Natural logarithms (base e)
 
-- **Trigonometric Functions**
-  - Sine
-  - Cosine
+Wrong input, dividing by zero and the log of a negative number give a clear message instead of a crash.
 
-- **Exponential Calculation**
-  - Power function
+## Run it
 
-- **Logarithmic Calculation**
-  - Natural logarithm (base e)
+```
+git clone https://github.com/Asadullahqadir-1/Project-3.git
+cd Project-3
+g++ -std=c++17 calculator.cpp -o calculator
+./calculator
+```
 
-## 🛠️ Installation & Usage
+On Windows, the last line is `calculator.exe`.
 
-### 1️⃣ Clone the Repository
-```sh
-git clone https://github.com/your-username/advanced-calculator.git
-cd advanced-calculator
+```
+[1] Arithmetic
+[2] Trigonometric
+[3] Exponential
+[4] Logarithmic
+[0] Exit
+Your choice: 2
+
+[1] Sine
+[2] Cosine
+Your choice: 1
+Enter the angle in degrees: 30
+Result: 0.5
+```
+
+## Test it
+
+On Linux, macOS or Git Bash: `./test.sh`
