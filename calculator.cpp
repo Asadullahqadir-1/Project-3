@@ -1,103 +1,109 @@
-#include <iostream>
+// A calculator for the terminal: arithmetic, sine and cosine, powers and logarithms.
 #include <cmath>
+#include <iostream>
+#include <limits>
+#include <stdexcept>
+#include <string>
 
 using namespace std;
 
-void arithmetic() {
-    int op = 0;
-    float A[100];
-    float B[100];
+const double PI = acos(-1.0);
 
-    cout << "Select Operation\n";
-    cout << "[1] Addition\n";
-    cout << "[2] Subtraction\n";
-    cout << "[3] Product\n";
-    cout << "[4] Division\n";
-
-    cin >> op;
-    cout << "Enter First Number: ";
-    cin >> A[100];
-
-    cout << "Enter Second Number: ";
-    cin >> B[100];
-
-    cout << "Result: ";
-}
-
-void trigonometric() {
-    int op = 0;
-    float val = 0.0;
-
-    cout << "Select\n";
-    cout << "[1] Sine\n";
-    cout << "[2] Cosine\n";
-    cout << "Op: ";
-    cin >> op;
-    
-    cout << "Enter value: ";
-    cin >> val;
-
-    if (op == 1) {
-        cout << sin(val);
-    } else if (op == 2) {
-        cout << cos(val);
-    } else {
-        cout << "Invalid Operation";
+// Asks again until a number is typed. Stops the program when there is no more input.
+double readNumber(const string& question) {
+    double number;
+    while (true) {
+        cout << question;
+        if (cin >> number) {
+            return number;
+        }
+        if (cin.eof()) {
+            throw runtime_error("No more input.");
+        }
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Please type a number.\n";
     }
-    cout << endl;
 }
 
-void exponential() {
-    float base = 0.0;
-    float eee = 0.0;
-
-    cout << "Enter Base: ";
-    cin >> base;
-    cout << "Enter Exponent: ";
-    cin >> eee;
-    cout << pow(base, eee) << endl;
+int readChoice(const string& menu, int smallest, int largest) {
+    cout << menu;
+    while (true) {
+        const double choice = readNumber("Your choice: ");
+        if (choice >= smallest && choice <= largest && choice == floor(choice)) {
+            return static_cast<int>(choice);
+        }
+        cout << "Choose a number from " << smallest << " to " << largest << ".\n";
+    }
 }
 
-void logarithmic() {
-    float value = 0.0;
-    
-    cout << "Enter the Value to Calculate the log(e): ";
-    cin >> value;
-    cout << log(value) << endl;
+double arithmetic() {
+    const int op = readChoice("\n[1] Addition\n[2] Subtraction\n[3] Product\n[4] Division\n", 1, 4);
+    const double a = readNumber("Enter first number: ");
+    const double b = readNumber("Enter second number: ");
+    switch (op) {
+        case 1: return a + b;
+        case 2: return a - b;
+        case 3: return a * b;
+        default:
+            if (b == 0) {
+                throw invalid_argument("You cannot divide by zero.");
+            }
+            return a / b;
+    }
+}
+
+double trigonometric() {
+    const int op = readChoice("\n[1] Sine\n[2] Cosine\n", 1, 2);
+    const double radians = readNumber("Enter the angle in degrees: ") * PI / 180;
+    const double result = op == 1 ? sin(radians) : cos(radians);
+    return abs(result) < 1e-15 ? 0 : result; // pi is not exact, so cos(90) comes out as 0.00000000000000006
+}
+
+double exponential() {
+    const double base = readNumber("Enter base: ");
+    const double exponent = readNumber("Enter exponent: ");
+    const double result = pow(base, exponent);
+    if (!isfinite(result)) {
+        throw invalid_argument("That power has no answer, or it is too large.");
+    }
+    return result;
+}
+
+double logarithmic() {
+    const double value = readNumber("Enter the value for the natural log (base e): ");
+    if (value <= 0) {
+        throw invalid_argument("A logarithm needs a number above zero.");
+    }
+    return log(value);
 }
 
 int main() {
-    int sel = 0;
-    char choice = 'y';
-
+    cout.precision(10);
     cout << "Advanced Calculator\n";
-    cout << "[1] Arithmetic\n";
-    cout << "[2] Trigonometric\n";
-    cout << "[3] Exponential\n";
-    cout << "[4] Logarithmic\n";
-    cout << "Your choice: \n";
-
-    while (choice == 'y') {
-        cout << "Enter the Type of Operation you want to Calculate: \n";
-        cin >> sel;
-
-        switch (sel) {
-            case 1:
-                arithmetic();
+    try {
+        while (true) {
+            const int choice = readChoice(
+                "\n[1] Arithmetic\n[2] Trigonometric\n[3] Exponential\n[4] Logarithmic\n[0] Exit\n", 0, 4);
+            if (choice == 0) {
                 break;
-            case 2:
-                trigonometric();
-                break;
-            case 3:
-                exponential();
-                break;
-            case 4:
-                logarithmic();
-                break;
-            default:
-                cout << "Invalid Operation";
+            }
+            try {
+                double result = 0;
+                switch (choice) {
+                    case 1: result = arithmetic(); break;
+                    case 2: result = trigonometric(); break;
+                    case 3: result = exponential(); break;
+                    case 4: result = logarithmic(); break;
+                }
+                cout << "Result: " << result << "\n";
+            } catch (const invalid_argument& problem) {
+                cout << problem.what() << "\n";
+            }
         }
+    } catch (const runtime_error&) {
+        cout << "\n";
     }
-
+    cout << "Goodbye.\n";
     return 0;
 }
