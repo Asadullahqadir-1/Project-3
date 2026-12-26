@@ -1,4 +1,4 @@
-// A calculator for the terminal: arithmetic, sine and cosine, powers and logarithms.
+// A calculator for the terminal: arithmetic, sine, cosine and tangent, square roots, powers and logarithms.
 #include <cmath>
 #include <iostream>
 #include <limits>
@@ -54,9 +54,12 @@ double arithmetic() {
 }
 
 double trigonometric() {
-    const int op = readChoice("\n[1] Sine\n[2] Cosine\n", 1, 2);
+    const int op = readChoice("\n[1] Sine\n[2] Cosine\n[3] Tangent\n", 1, 3);
     const double radians = readNumber("Enter the angle in degrees: ") * PI / 180;
-    const double result = op == 1 ? sin(radians) : cos(radians);
+    if (op == 3 && abs(cos(radians)) < 1e-15) {
+        throw invalid_argument("The tangent of that angle has no value.");
+    }
+    const double result = op == 1 ? sin(radians) : op == 2 ? cos(radians) : tan(radians);
     return abs(result) < 1e-15 ? 0 : result; // pi is not exact, so cos(90) comes out as 0.00000000000000006
 }
 
@@ -68,6 +71,14 @@ double exponential() {
         throw invalid_argument("That power has no answer, or it is too large.");
     }
     return result;
+}
+
+double squareRoot() {
+    const double value = readNumber("Enter the number: ");
+    if (value < 0) {
+        throw invalid_argument("A negative number has no real square root.");
+    }
+    return sqrt(value);
 }
 
 double logarithmic() {
@@ -84,7 +95,7 @@ int main() {
     try {
         while (true) {
             const int choice = readChoice(
-                "\n[1] Arithmetic\n[2] Trigonometric\n[3] Exponential\n[4] Logarithmic\n[0] Exit\n", 0, 4);
+                "\n[1] Arithmetic\n[2] Trigonometric\n[3] Exponential\n[4] Logarithmic\n[5] Square root\n[0] Exit\n", 0, 5);
             if (choice == 0) {
                 break;
             }
@@ -95,6 +106,7 @@ int main() {
                     case 2: result = trigonometric(); break;
                     case 3: result = exponential(); break;
                     case 4: result = logarithmic(); break;
+                    case 5: result = squareRoot(); break;
                 }
                 cout << "Result: " << result << "\n";
             } catch (const invalid_argument& problem) {
